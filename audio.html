@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio Editing — SuperNature Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="audio">
+  <div class="hero-band hero-band--compact">
+    <header class="site-header" id="siteHeader"></header>
+    <div class="container">
+      <div class="hero-left">
+        <span class="pill-badge pill-badge--dark">Section 3 of 4</span>
+        <h1 class="hero-title">Audio Editing</h1>
+        <p class="hero-subtitle">Recordings, soundscapes and mixes. Nothing plays until you press play.</p>
+      </div>
+    </div>
+  </div>
+
+  <main class="overlap-section">
+    <div class="container">
+      <section class="audio-visualizer-box reveal" aria-label="Canvas 2D audio visualizer">
+        <canvas id="audioVisualizerCanvas" width="1100" height="140"></canvas>
+      </section>
+
+      <h2 class="tracks-heading">Tracks</h2>
+      <div class="track-list" id="audioTrackList"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/audio.js"></script>
+</body>
+</html>
