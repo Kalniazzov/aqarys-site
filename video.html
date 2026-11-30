@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Editing — SuperNature Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="video">
+  <div class="hero-band hero-band--compact">
+    <header class="site-header" id="siteHeader"></header>
+    <div class="container">
+      <div class="hero-left">
+        <span class="pill-badge pill-badge--dark">Section 2 of 4</span>
+        <h1 class="hero-title">Video Editing</h1>
+        <p class="hero-subtitle">Sequencing, transitions, titles, colour and sound sync.</p>
+      </div>
+    </div>
+  </div>
+
+  <main class="overlap-section">
+    <div class="container">
+      <section class="video-stage" id="videoStage" aria-label="Video player">
+        <div class="video-screen">
+          <video id="mainVideoPlayer" preload="metadata" playsinline></video>
+        </div>
+        <div class="video-controls">
+          <button type="button" class="vc-btn" id="vcPlayBtn" aria-label="Play video">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" id="vcPlayIcon">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+          </button>
+          <input type="range" class="vc-seek" id="vcSeek" min="0" max="100" step="0.1" value="0" aria-label="Seek video timeline">
+          <span class="vc-time" id="vcTime">0:00 / 0:00</span>
+          <button type="button" class="vc-btn" id="vcMuteBtn" aria-label="Toggle mute">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </button>
+          <button type="button" class="vc-btn" id="vcFsBtn" aria-label="Toggle full screen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <div class="video-stage-caption">
+        <h2 id="activeVideoTitle">UFC Fight Night — Weigh-In Edit</h2>
+        <p>Pick a video below to load it in the player.</p>
+      </div>
+
+      <div class="media-grid" id="videoCardsGrid"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/video.js"></script>
+</body>
+</html>
