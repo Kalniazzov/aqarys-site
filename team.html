@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team &amp; Contributions — SuperNature Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="team">
+  <div class="hero-band hero-band--compact">
+    <header class="site-header" id="siteHeader"></header>
+    <div class="container">
+      <div class="hero-left">
+        <span class="pill-badge pill-badge--dark">About us</span>
+        <h1 class="hero-title">Team</h1>
+        <p class="hero-subtitle">Who we are and what each member did.</p>
+      </div>
+    </div>
+  </div>
+
+  <main class="overlap-section">
+    <div class="container">
+      <div class="team-grid" id="teamCardsGrid"></div>
+
+      <h2 class="tracks-heading">Team Contributions</h2>
+      <div class="table-card reveal">
+        <div class="table-scroll">
+          <table class="contrib-table">
+            <thead>
+              <tr>
+                <th scope="col">Student name</th>
+                <th scope="col">Area of responsibility</th>
+                <th scope="col">Specific work completed</th>
+              </tr>
+            </thead>
+            <tbody id="contribTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <section class="contact-card reveal" id="contact" aria-label="Team contact information">
+        <div>
+          <h3>Contact SuperNature</h3>
+          <p>Questions about our MMS102 multimedia portfolio, source files, or GitHub commit history? Reach out to our team.</p>
+        </div>
+        <a class="btn-primary" href="index.html">Explore Portfolio</a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/team.js"></script>
+</body>
+</html>
