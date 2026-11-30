@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Graphics — SuperNature Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="3d">
+  <div class="hero-band hero-band--compact">
+    <header class="site-header" id="siteHeader"></header>
+    <div class="container">
+      <div class="hero-left">
+        <span class="pill-badge pill-badge--dark">Section 4 of 4</span>
+        <h1 class="hero-title">3D Graphics</h1>
+        <p class="hero-subtitle">Interactive models you can orbit and zoom.</p>
+      </div>
+    </div>
+  </div>
+
+  <main class="overlap-section">
+    <div class="container">
+      <div class="viewer-layout">
+        <div>
+          <div class="viewer-canvas-card">
+            <div id="viewer3dContainer" tabindex="0" aria-label="Interactive 3D model viewer. Drag to rotate, scroll or use plus/minus keys to zoom."></div>
+            <div class="viewer-tools">
+              <button type="button" class="viewer-tool-btn" id="viewerWireframeBtn">Wireframe</button>
+              <button type="button" class="viewer-tool-btn" id="viewerResetBtn">Reset View</button>
+            </div>
+            <div class="viewer-hint">Drag to rotate · Scroll to zoom</div>
+          </div>
+
+          <div class="model-switcher" id="modelSwitcher" role="tablist" aria-label="Select 3D model"></div>
+        </div>
+
+        <aside class="viewer-info-card" aria-live="polite">
+          <h2 id="modelTitle">Low-Poly Woodland Tree</h2>
+          <div id="modelMeta"></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/viewer3d.js"></script>
+</body>
+</html>
