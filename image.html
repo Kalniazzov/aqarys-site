@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Editing — SuperNature Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="image">
+  <div class="hero-band hero-band--compact">
+    <header class="site-header" id="siteHeader"></header>
+    <div class="container">
+      <div class="hero-left">
+        <span class="pill-badge pill-badge--dark">Section 1 of 4</span>
+        <h1 class="hero-title">Image Editing</h1>
+        <p class="hero-subtitle">Edited photographs and digital art. Open any image in a full window.</p>
+      </div>
+    </div>
+  </div>
+
+  <main class="overlap-section">
+    <div class="container">
+      <div class="media-grid media-grid--two" id="imageGalleryGrid" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <div class="lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" aria-hidden="true">
+    <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="Close full-window image view">×</button>
+    <div class="lightbox-stage">
+      <div class="lightbox-media-wrap">
+        <canvas id="lightboxCanvas" aria-label="Full-window image view with Canvas 2D tone inspection"></canvas>
+      </div>
+      <div class="lightbox-toolbar" role="group" aria-label="Canvas 2D colour inspection presets">
+        <button type="button" class="filter-pill is-active" data-filter="original">Original</button>
+        <button type="button" class="filter-pill" data-filter="split">Split Compare (50/50)</button>
+        <button type="button" class="filter-pill" data-filter="contrast">Crisp Contrast</button>
+        <button type="button" class="filter-pill" data-filter="cool">Cool Shadows</button>
+      </div>
+      <div class="lightbox-info">
+        <h2 id="lightboxTitle"></h2>
+        <div id="lightboxMeta"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/image.js"></script>
+</body>
+</html>
