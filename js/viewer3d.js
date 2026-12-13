@@ -84,8 +84,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     grid.position.y = -1.6;
     scene.add(grid);
 
-    let currentGroup = null;
+    const modelRoot = new THREE.Group();
+    scene.add(modelRoot);
     const gltfLoader = new GLTFLoader();
+    let loadToken = 0;
+
+    function clearModelRoot() {
+      while (modelRoot.children.length > 0) {
+        const child = modelRoot.children[0];
+        modelRoot.remove(child);
+        child.traverse((node) => {
+          if (node.isMesh) {
+            if (node.geometry) node.geometry.dispose();
+            const mats = Array.isArray(node.material) ? node.material : [node.material];
+            mats.forEach((mat) => mat && mat.dispose && mat.dispose());
+          }
+        });
+      }
+    }
 
     function applyWireframe(obj) {
       if (!obj) return;
@@ -100,6 +116,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function fitAndCenter(obj) {
+      obj.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(obj);
       const center = box.getCenter(new THREE.Vector3());
       const size = box.getSize(new THREE.Vector3());
@@ -111,13 +128,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     async function showModel(m) {
-      if (currentGroup) scene.remove(currentGroup);
+      const token = ++loadToken;
+      clearModelRoot();
       if (!m || !m.glbPath) return;
       const gltf = await gltfLoader.loadAsync(m.glbPath);
-      currentGroup = gltf.scene;
-      fitAndCenter(currentGroup);
-      applyWireframe(currentGroup);
-      scene.add(currentGroup);
+      if (token !== loadToken) return;
+      clearModelRoot();
+      modelRoot.rotation.set(0, 0, 0);
+      const modelScene = gltf.scene;
+      fitAndCenter(modelScene);
+      applyWireframe(modelScene);
+      modelRoot.add(modelScene);
     }
 
     function resetCamera() {
@@ -135,8 +156,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     (function animate() {
       requestAnimationFrame(animate);
-      if (currentGroup && !document.body.classList.contains("reduce-motion")) {
-        currentGroup.rotation.y += 0.003;
+      if (modelRoot.children.length > 0 && !document.body.classList.contains("reduce-motion")) {
+        modelRoot.rotation.y += 0.003;
       }
       controls.update();
       renderer.render(scene, camera);
@@ -147,7 +168,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       resetCamera,
       toggleWireframe: () => {
         wireframeOn = !wireframeOn;
-        applyWireframe(currentGroup);
+        applyWireframe(modelRoot);
       }
     };
   }
@@ -324,10 +345,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       return parts;
     }
 
+    let fallbackLoadToken = 0;
+
     async function showModel(m) {
+      const token = ++fallbackLoadToken;
+      drawParts = [];
       if (m && m.glbPath) {
         try {
-          drawParts = await loadGlbFallback(m.glbPath);
+          const parts = await loadGlbFallback(m.glbPath);
+          if (token !== fallbackLoadToken) return;
+          drawParts = parts;
         } catch (_) {}
       }
     }
@@ -402,19 +429,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
   }
 
-  try {
-    engine = await initThreeEngine();
-  } catch (_) {
-    engine = initFallbackWebGLEngine();
-  }
+  let selectedIndex = 0;
 
   if (switcherEl) {
     switcherEl.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-model-index]");
       if (!btn) return;
-      const idx = Number(btn.dataset.modelIndex);
-      updateInfoPanel(idx);
-      if (engine) engine.showModel(models[idx]);
+      selectedIndex = Number(btn.dataset.modelIndex);
+      updateInfoPanel(selectedIndex);
+      if (engine) engine.showModel(models[selectedIndex]);
     });
   }
 
@@ -428,7 +451,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   if (models.length > 0) {
-    updateInfoPanel(0);
-    if (engine) engine.showModel(models[0]);
+    updateInfoPanel(selectedIndex);
+  }
+
+  try {
+    engine = await initThreeEngine();
+  } catch (_) {
+    engine = initFallbackWebGLEngine();
+  }
+
+  if (models.length > 0 && engine) {
+    engine.showModel(models[selectedIndex]);
   }
 });
