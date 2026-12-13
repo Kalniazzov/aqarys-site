@@ -6,10 +6,10 @@ An interactive, multi-page multimedia portfolio website built with HTML, CSS, Ja
 
 | Student Name | GitHub Username | Primary Responsibilities |
 | :--- | :--- | :--- |
-| Aqarys | `@aqarys` | Image Editing (`AkarysSecondTask.png`, `Puzzle.png`), 3D Graphics (`Untitled.blend` → `low-poly-tree.glb`), visual identity, CSS layout (`css/style.css`, `image.html`) |
-| Dariya | `@dariya` | Video Editing (`IMG_5259.mp4`), custom video player controls, data registry & navigation (`index.html`, `video.html`, `js/main.js`, `js/data.js`) |
-| Nesibe | `@nesibe` | Audio Editing, Canvas 2D audio visualizer (`audio.html`, `js/audio.js`), documentation (`README.md`) |
-| Doszhan | `@doszhan` | Image Compositing (`AkarysSecondTask.png`, `Puzzle.png`), 2D Animations (`Композиция 1-Досжан.mp4`, `assignment4.mp4`, `wolf copy_6.mp4`), and 3D Graphics (`Untitled-Досжан.blend1` → `doszhan-sphere-scene.glb`) |
+| Aqarys | `@aqarys` | Image Editing (`AkarysSecondTask.png`, `Puzzle.png`, 10 Photoshop filter studies), 3D Graphics (`Untitled.blend` and Blender prop models), visual identity, CSS layout (`css/style.css`, `image.html`) |
+| Dariya | `@dariya` | Video Editing (`IMG_5259.mp4` and 12 video reels/motion edits), full-screen video player controls, data registry & navigation (`index.html`, `video.html`, `js/main.js`, `js/data.js`) |
+| Nesibe | `@nesibe` | Audio Editing (`arena-atmosphere.mp3`, `rain-on-glass.mp3`, `forest-ambience.mp3`, `beat-sketch.mp3`), Canvas 2D audio visualizer (`audio.html`, `js/audio.js`), documentation (`README.md`) |
+| Doszhan | `@doszhan` | Audio Production (12 original beats, voice mixes, and ambient sound design), Image Compositing, 2D Animations (`Композиция 1-Досжан.mp4`, `assignment4.mp4`, `wolf copy_6.mp4`), and 3D Graphics (`Untitled-Досжан.blend1` and Blender 3D models) |
 
 *(Update placeholder names and `@username` handles in `js/data.js` and `README.md` to match your team's official GitHub accounts before final submission.)*
 
