@@ -269,12 +269,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       const binStart = 20 + jsonLen + 8;
 
       const parts = [];
+      let minX = Infinity, minY = Infinity, minZ = Infinity;
+      let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+
       function walk(nodeIdx, parentMat) {
         const n = gltf.nodes[nodeIdx];
-        const t = n.translation || [0, 0, 0];
-        const q = n.rotation || [0, 0, 0, 1];
-        const s = n.scale || [1, 1, 1];
-        const local = mat4FromTRS(t, q, s);
+        const local = n.matrix
+          ? new Float32Array(n.matrix)
+          : mat4FromTRS(n.translation || [0, 0, 0], n.rotation || [0, 0, 0, 1], n.scale || [1, 1, 1]);
         const world = mat4Mul(parentMat, local);
         if (n.mesh !== undefined) {
           const mesh = gltf.meshes[n.mesh];
@@ -285,6 +287,15 @@ document.addEventListener("DOMContentLoaded", async () => {
             const nBv = gltf.bufferViews[nAcc.bufferView];
             const posArr = new Float32Array(buf, binStart + pBv.byteOffset, pAcc.count * 3);
             const normArr = new Float32Array(buf, binStart + nBv.byteOffset, nAcc.count * 3);
+            for (let i = 0; i < posArr.length; i += 3) {
+              const x = posArr[i], y = posArr[i + 1], z = posArr[i + 2];
+              const wx = world[0] * x + world[4] * y + world[8] * z + world[12];
+              const wy = world[1] * x + world[5] * y + world[9] * z + world[13];
+              const wz = world[2] * x + world[6] * y + world[10] * z + world[14];
+              if (wx < minX) minX = wx; if (wx > maxX) maxX = wx;
+              if (wy < minY) minY = wy; if (wy > maxY) maxY = wy;
+              if (wz < minZ) minZ = wz; if (wz > maxZ) maxZ = wz;
+            }
             const mat = gltf.materials[prim.material]?.pbrMetallicRoughness?.baseColorFactor || [0.7, 0.8, 0.9, 1];
             parts.push(createPart(posArr, normArr, [mat[0], mat[1], mat[2]], world));
           });
@@ -293,6 +304,23 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       const ident = new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
       (gltf.scenes[0].nodes || []).forEach((ni) => walk(ni, ident));
+
+      if (parts.length > 0 && isFinite(minX)) {
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        const cz = (minZ + maxZ) / 2;
+        const maxDim = Math.max(maxX - minX, maxY - minY, maxZ - minZ) || 1;
+        const sc = 3.4 / maxDim;
+        const fitMat = new Float32Array([
+          sc, 0, 0, 0,
+          0, sc, 0, 0,
+          0, 0, sc, 0,
+          -cx * sc, -cy * sc, -cz * sc, 1
+        ]);
+        parts.forEach((p) => {
+          p.modelMat = mat4Mul(fitMat, p.modelMat);
+        });
+      }
       return parts;
     }
 

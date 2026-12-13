@@ -16,14 +16,14 @@
       <div class="hero-left">
         <span class="pill-badge pill-badge--dark">Section 2 of 4</span>
         <h1 class="hero-title">Video Editing</h1>
-        <p class="hero-subtitle">Sequencing, transitions, titles, colour and sound sync.</p>
+        <p class="hero-subtitle">Sequencing, transitions, titles, colour and sound sync. Click any video to watch in full screen.</p>
       </div>
     </div>
   </div>
 
   <main class="overlap-section">
     <div class="container">
-      <section class="video-stage" id="videoStage" aria-label="Video player">
+      <section class="video-stage video-stage--wide" id="videoStage" aria-label="Video player">
         <div class="video-screen">
           <video id="mainVideoPlayer" preload="metadata" playsinline></video>
         </div>
@@ -53,13 +53,61 @@
       </section>
 
       <div class="video-stage-caption">
-        <h2 id="activeVideoTitle">UFC Fight Night — Weigh-In Edit</h2>
-        <p>Pick a video below to load it in the player.</p>
+        <div>
+          <h2 id="activeVideoTitle">UFC Fight Night — Weigh-In Edit</h2>
+          <p>Click any video card below to open and play it in full screen.</p>
+        </div>
+        <button type="button" class="btn-primary btn-compact" id="openActiveFullscreenBtn">Watch Full Screen</button>
       </div>
 
       <div class="media-grid" id="videoCardsGrid"></div>
     </div>
   </main>
+
+  <div class="video-lightbox" id="videoLightbox" role="dialog" aria-modal="true" aria-labelledby="lbVideoTitle" aria-hidden="true">
+    <div class="video-lightbox-bar">
+      <div class="video-lightbox-heading">
+        <h2 id="lbVideoTitle"></h2>
+        <span class="video-lightbox-author" id="lbVideoAuthor"></span>
+      </div>
+      <div class="video-lightbox-actions">
+        <button type="button" class="filter-pill" id="lbDetailsBtn" aria-expanded="false">Details</button>
+        <button type="button" class="vc-btn" id="lbNativeFsBtn" aria-label="Toggle browser fullscreen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+        <button type="button" class="video-lightbox-close" id="lbVideoCloseBtn" aria-label="Close full-screen video player">×</button>
+      </div>
+    </div>
+
+    <div class="video-lightbox-screen">
+      <video id="lbVideoPlayer" playsinline preload="auto"></video>
+    </div>
+
+    <div class="video-lightbox-details" id="lbVideoDetails">
+      <div id="lbVideoMeta"></div>
+    </div>
+
+    <div class="video-controls video-controls--fullscreen">
+      <button type="button" class="vc-btn" id="lbPlayBtn" aria-label="Play video">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" id="lbPlayIcon">
+          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+        </svg>
+      </button>
+      <input type="range" class="vc-seek" id="lbSeek" min="0" max="100" step="0.1" value="0" aria-label="Seek full-screen video timeline">
+      <span class="vc-time" id="lbTime">0:00 / 0:00</span>
+      <button type="button" class="vc-btn" id="lbMuteBtn" aria-label="Toggle mute">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
 
   <footer class="site-footer" id="siteFooter"></footer>
 

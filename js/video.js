@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Video Editing Player & Project Selection
+   Video Editing Player & Full-Screen Cinema Modal
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -15,13 +15,30 @@ document.addEventListener("DOMContentLoaded", () => {
   const muteBtn = document.getElementById("vcMuteBtn");
   const fsBtn = document.getElementById("vcFsBtn");
   const activeTitleEl = document.getElementById("activeVideoTitle");
+  const openActiveFsBtn = document.getElementById("openActiveFullscreenBtn");
   const grid = document.getElementById("videoCardsGrid");
 
-  let activeIndex = 0;
+  const lb = document.getElementById("videoLightbox");
+  const lbPlayer = document.getElementById("lbVideoPlayer");
+  const lbTitle = document.getElementById("lbVideoTitle");
+  const lbAuthor = document.getElementById("lbVideoAuthor");
+  const lbMeta = document.getElementById("lbVideoMeta");
+  const lbDetails = document.getElementById("lbVideoDetails");
+  const lbDetailsBtn = document.getElementById("lbDetailsBtn");
+  const lbNativeFsBtn = document.getElementById("lbNativeFsBtn");
+  const lbCloseBtn = document.getElementById("lbVideoCloseBtn");
+  const lbPlayBtn = document.getElementById("lbPlayBtn");
+  const lbPlayIcon = document.getElementById("lbPlayIcon");
+  const lbSeek = document.getElementById("lbSeek");
+  const lbTime = document.getElementById("lbTime");
+  const lbMuteBtn = document.getElementById("lbMuteBtn");
 
-  function setPlayIcon(isPlaying) {
-    playBtn.setAttribute("aria-label", isPlaying ? "Pause video" : "Play video");
-    playIcon.innerHTML = isPlaying
+  let activeIndex = 0;
+  let lastTriggerEl = null;
+
+  function setIcon(btn, iconEl, isPlaying) {
+    btn.setAttribute("aria-label", isPlaying ? "Pause video" : "Play video");
+    iconEl.innerHTML = isPlaying
       ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
       : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
   }
@@ -33,7 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <article class="work-card reveal${idx === activeIndex ? " is-selected" : ""}" data-video-index="${idx}">
           <div class="work-thumb-wrap work-thumb-wrap--video">
             <img src="${escapeHtml(v.poster)}" alt="Preview frame of ${escapeHtml(v.title)}" loading="lazy">
-            <button type="button" class="card-action-btn" data-select-video="${idx}" aria-label="Load ${escapeHtml(v.title)} in player">
+            <span class="card-badge">${escapeHtml(v.durationLabel || "")}</span>
+            <button type="button" class="card-action-btn" data-select-video="${idx}" aria-label="Play ${escapeHtml(v.title)} in full screen">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="7 4 20 12 7 20 7 4"></polygon>
               </svg>
@@ -50,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initScrollReveals();
   }
 
-  function loadVideo(idx, autoPlay) {
+  function loadStageVideo(idx, autoPlay) {
     const item = videos[idx];
     if (!item) return;
     activeIndex = idx;
@@ -59,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
     activeTitleEl.textContent = item.title;
     seek.value = 0;
     timeEl.textContent = `0:00 / ${item.durationLabel || "0:00"}`;
-    setPlayIcon(false);
+    setIcon(playBtn, playIcon, false);
 
     document.querySelectorAll("[data-video-index]").forEach((card) => {
       card.classList.toggle("is-selected", Number(card.dataset.videoIndex) === idx);
@@ -70,43 +88,96 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  playBtn.addEventListener("click", () => {
-    if (player.paused) {
-      player.play().catch(() => {});
-    } else {
-      player.pause();
+  function openFullscreenModal(idx, triggerEl, startTime = 0) {
+    const item = videos[idx];
+    if (!item) return;
+    lastTriggerEl = triggerEl || null;
+    loadStageVideo(idx, false);
+    if (!player.paused) player.pause();
+
+    lbTitle.textContent = item.title;
+    lbAuthor.textContent = item.author || "";
+    lbMeta.innerHTML = buildMetaHtml(item);
+    lbDetails.classList.remove("is-open");
+    lbDetailsBtn.setAttribute("aria-expanded", "false");
+    lbDetailsBtn.classList.remove("is-active");
+
+    lbPlayer.src = item.src;
+    lbPlayer.poster = item.poster;
+    lbSeek.value = 0;
+    lbTime.textContent = `0:00 / ${item.durationLabel || "0:00"}`;
+    lbMuteBtn.style.opacity = lbPlayer.muted ? "0.55" : "1";
+
+    lb.classList.add("is-open");
+    lb.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    if (startTime > 0) {
+      lbPlayer.addEventListener(
+        "loadedmetadata",
+        () => {
+          lbPlayer.currentTime = startTime;
+        },
+        { once: true }
+      );
     }
-  });
 
-  player.addEventListener("click", () => {
-    if (player.paused) player.play().catch(() => {});
-    else player.pause();
-  });
+    lbPlayer.play().catch(() => {});
+    lbCloseBtn.focus();
+  }
 
-  player.addEventListener("play", () => setPlayIcon(true));
-  player.addEventListener("pause", () => setPlayIcon(false));
-  player.addEventListener("ended", () => setPlayIcon(false));
+  function closeFullscreenModal() {
+    if (document.fullscreenElement === lb) {
+      document.exitFullscreen().catch(() => {});
+    }
+    lbPlayer.pause();
+    lbPlayer.removeAttribute("src");
+    lbPlayer.load();
+    lb.classList.remove("is-open");
+    lb.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if (lastTriggerEl) lastTriggerEl.focus();
+  }
 
-  player.addEventListener("loadedmetadata", () => {
-    timeEl.textContent = `${formatTime(player.currentTime)} / ${formatTime(player.duration)}`;
-  });
+  function bindPlayerControls(vid, pBtn, pIcon, sInput, tEl, mBtn) {
+    pBtn.addEventListener("click", () => {
+      if (vid.paused) vid.play().catch(() => {});
+      else vid.pause();
+    });
 
-  player.addEventListener("timeupdate", () => {
-    if (!player.duration) return;
-    seek.value = (player.currentTime / player.duration) * 100;
-    timeEl.textContent = `${formatTime(player.currentTime)} / ${formatTime(player.duration)}`;
-  });
+    vid.addEventListener("click", () => {
+      if (vid.paused) vid.play().catch(() => {});
+      else vid.pause();
+    });
 
-  seek.addEventListener("input", () => {
-    if (!player.duration) return;
-    player.currentTime = (Number(seek.value) / 100) * player.duration;
-  });
+    vid.addEventListener("play", () => setIcon(pBtn, pIcon, true));
+    vid.addEventListener("pause", () => setIcon(pBtn, pIcon, false));
+    vid.addEventListener("ended", () => setIcon(pBtn, pIcon, false));
 
-  muteBtn.addEventListener("click", () => {
-    player.muted = !player.muted;
-    muteBtn.setAttribute("aria-label", player.muted ? "Unmute video" : "Mute video");
-    muteBtn.style.opacity = player.muted ? "0.55" : "1";
-  });
+    vid.addEventListener("loadedmetadata", () => {
+      tEl.textContent = `${formatTime(vid.currentTime)} / ${formatTime(vid.duration)}`;
+    });
+
+    vid.addEventListener("timeupdate", () => {
+      if (!vid.duration) return;
+      sInput.value = (vid.currentTime / vid.duration) * 100;
+      tEl.textContent = `${formatTime(vid.currentTime)} / ${formatTime(vid.duration)}`;
+    });
+
+    sInput.addEventListener("input", () => {
+      if (!vid.duration) return;
+      vid.currentTime = (Number(sInput.value) / 100) * vid.duration;
+    });
+
+    mBtn.addEventListener("click", () => {
+      vid.muted = !vid.muted;
+      mBtn.setAttribute("aria-label", vid.muted ? "Unmute video" : "Mute video");
+      mBtn.style.opacity = vid.muted ? "0.55" : "1";
+    });
+  }
+
+  bindPlayerControls(player, playBtn, playIcon, seek, timeEl, muteBtn);
+  bindPlayerControls(lbPlayer, lbPlayBtn, lbPlayIcon, lbSeek, lbTime, lbMuteBtn);
 
   fsBtn.addEventListener("click", () => {
     if (document.fullscreenElement) {
@@ -115,6 +186,43 @@ document.addEventListener("DOMContentLoaded", () => {
       stage.requestFullscreen().catch(() => {
         if (player.webkitEnterFullscreen) player.webkitEnterFullscreen();
       });
+    } else {
+      openFullscreenModal(activeIndex, fsBtn, player.currentTime || 0);
+    }
+  });
+
+  if (openActiveFsBtn) {
+    openActiveFsBtn.addEventListener("click", () => {
+      openFullscreenModal(activeIndex, openActiveFsBtn, player.currentTime || 0);
+    });
+  }
+
+  lbNativeFsBtn.addEventListener("click", () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else if (lb.requestFullscreen) {
+      lb.requestFullscreen().catch(() => {
+        if (lbPlayer.webkitEnterFullscreen) lbPlayer.webkitEnterFullscreen();
+      });
+    }
+  });
+
+  lbDetailsBtn.addEventListener("click", () => {
+    const open = lbDetails.classList.toggle("is-open");
+    lbDetailsBtn.classList.toggle("is-active", open);
+    lbDetailsBtn.setAttribute("aria-expanded", String(open));
+  });
+
+  lbCloseBtn.addEventListener("click", closeFullscreenModal);
+
+  document.addEventListener("keydown", (e) => {
+    if (!lb.classList.contains("is-open")) return;
+    if (e.key === "Escape") {
+      closeFullscreenModal();
+    } else if (e.key === " " && document.activeElement !== lbCloseBtn && document.activeElement !== lbPlayBtn) {
+      e.preventDefault();
+      if (lbPlayer.paused) lbPlayer.play().catch(() => {});
+      else lbPlayer.pause();
     }
   });
 
@@ -123,11 +231,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const card = e.target.closest("[data-video-index]");
     const idx = btn ? Number(btn.dataset.selectVideo) : card ? Number(card.dataset.videoIndex) : -1;
     if (idx >= 0) {
-      loadVideo(idx, true);
-      stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      openFullscreenModal(idx, btn || card, 0);
     }
   });
 
   renderCards();
-  if (videos.length > 0) loadVideo(0, false);
+  if (videos.length > 0) loadStageVideo(0, false);
 });
