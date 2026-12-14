@@ -6,10 +6,10 @@ An interactive, multi-page multimedia portfolio website built with HTML, CSS, Ja
 
 | Student Name | GitHub Username | Primary Responsibilities |
 | :--- | :--- | :--- |
-| Aqarys | `@aqarys` | Image Editing (`AkarysSecondTask.png`, `Puzzle.png`, 10 Photoshop filter studies), 3D Graphics (`Untitled.blend` and Blender prop models), visual identity, CSS layout (`css/style.css`, `image.html`) |
-| Dariya | `@dariya` | Video Editing (`IMG_5259.mp4` and 12 video reels/motion edits), full-screen video player controls, data registry & navigation (`index.html`, `video.html`, `js/main.js`, `js/data.js`) |
-| Nesibe | `@nesibe` | Audio Editing (`arena-atmosphere.mp3`, `rain-on-glass.mp3`, `forest-ambience.mp3`, `beat-sketch.mp3`), Canvas 2D audio visualizer (`audio.html`, `js/audio.js`), documentation (`README.md`) |
-| Doszhan | `@doszhan` | Audio Production (12 original beats, voice mixes, and ambient sound design), Image Compositing, 2D Animations (`Композиция 1-Досжан.mp4`, `assignment4.mp4`, `wolf copy_6.mp4`), and 3D Graphics (`Untitled-Досжан.blend1` and Blender 3D models) |
+| Aqarys | `@aqarys` | 3 Images (`Forest Puffin Composite`, `Emboss Relief`, `Negative Inversion`), 3 Videos (`Alatau Aerial`, `ÁZIL ÁLEMI 2026`, `Heart Glasses`), 3 Audio (`Ars Radio Voice`, `Trap Beat 2`, `Lowkey Beat`), 3 3D Models (`MacBook Pro`, `Stylized House`, `Compact Car`), CSS layout |
+| Doszhan | `@doszhan` | 3 Images (`Pine Forest Puzzle`, `Wave Distortion`, `Pixel Mosaic`), 3 Videos (`Мақтанғаным емес`, `SDU Night Quiz`, `Kitten Grid`), 3 Audio (`Original Beat`, `Trap Beat`, `Ambient Sound Design`), 3 3D Models (`Astronaut`, `Space Rocket`, `Skateboard`), 2D Animations |
+| Nesibeli | `@nesibeli` | 3 Images (`Wet Paper`, `Watercolor Butterfly`, `Posterized Lake`), 3 Videos (`SDU Dance Reel`, `Polaroid Heart`, `Heart Gift Box`), 3 Audio (`Nesibeli Mixed Voice`, `Melody Lowkey`, `Melody Lowkey v2`), 3 3D Models (`Bedroom Bed`, `Coffee Mug`, `Desk Lamp`), Documentation |
+| Dariya | `@dariya` | 3 Images (`Gaussian Blur`, `Radial Zoom`, `Solarized Mirror`), 3 Videos (`UFC Weigh-In`, `SDU Life Feature`, `SDU Walk Reel`), 3 Audio (`Dori Cleaned Voice`, `Voice with Effects`, `Trap Beat 3`), 3 3D Models (`Snowman`, `Mushroom`, `Festive Pine Tree`), Frontend JS |
 
 *(Update placeholder names and `@username` handles in `js/data.js` and `README.md` to match your team's official GitHub accounts before final submission.)*
 
