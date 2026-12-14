@@ -4,9 +4,10 @@
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const models = (window.PORTFOLIO_DATA && window.PORTFOLIO_DATA.models3d) || [];
-  const { escapeHtml, buildMetaHtml } = window.SuperNature;
+  const allModels = (window.PORTFOLIO_DATA && window.PORTFOLIO_DATA.models3d) || [];
+  const { escapeHtml, buildMetaHtml, renderAuthorFilter } = window.SuperNature;
 
+  const filterBar = document.getElementById("modelAuthorFilter");
   const container = document.getElementById("viewer3dContainer");
   const switcherEl = document.getElementById("modelSwitcher");
   const titleEl = document.getElementById("modelTitle");
@@ -14,36 +15,55 @@ document.addEventListener("DOMContentLoaded", async () => {
   const wireframeBtn = document.getElementById("viewerWireframeBtn");
   const resetBtn = document.getElementById("viewerResetBtn");
 
+  let visibleModels = allModels;
+  let selectedModel = allModels[0] || null;
   let wireframeOn = false;
   let engine = null;
 
-  if (switcherEl) {
-    switcherEl.innerHTML = models
-      .map(
-        (m, idx) => `
+  function renderSwitcher(list) {
+    visibleModels = list;
+    if (!switcherEl) return;
+    switcherEl.innerHTML = visibleModels
+      .map((m, idx) => {
+        const active = selectedModel && selectedModel.id === m.id;
+        return `
         <button
           type="button"
-          class="model-pill${idx === 0 ? " is-active" : ""}"
+          class="model-pill${active ? " is-active" : ""}"
           data-model-index="${idx}"
           role="tab"
-          aria-selected="${idx === 0 ? "true" : "false"}"
-        >${escapeHtml(m.title)}</button>
-      `
-      )
+          aria-selected="${active ? "true" : "false"}"
+        >${escapeHtml(m.title)} · ${escapeHtml(m.author)}</button>
+      `;
+      })
       .join("");
   }
 
-  function updateInfoPanel(idx) {
-    const m = models[idx];
+  function updateInfoPanel(m) {
     if (!m) return;
+    selectedModel = m;
     titleEl.textContent = m.title;
     metaEl.innerHTML = buildMetaHtml(m);
     document.querySelectorAll("[data-model-index]").forEach((btn) => {
-      const active = Number(btn.dataset.modelIndex) === idx;
+      const idx = Number(btn.dataset.modelIndex);
+      const active = Boolean(visibleModels[idx] && visibleModels[idx].id === m.id);
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", String(active));
     });
   }
+
+  renderSwitcher(allModels);
+  renderAuthorFilter(filterBar, allModels, (filtered) => {
+    const keepCurrent = selectedModel && filtered.some((m) => m.id === selectedModel.id);
+    if (!keepCurrent && filtered.length > 0) {
+      selectedModel = filtered[0];
+    }
+    renderSwitcher(filtered);
+    if (selectedModel) {
+      updateInfoPanel(selectedModel);
+      if (engine && !keepCurrent) engine.showModel(selectedModel);
+    }
+  });
 
   /* ------------------------------------------------------------------------
      Attempt Three.js ES module load first; if offline/blocked, use WebGL fallback
@@ -429,15 +449,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
   }
 
-  let selectedIndex = 0;
-
   if (switcherEl) {
     switcherEl.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-model-index]");
       if (!btn) return;
-      selectedIndex = Number(btn.dataset.modelIndex);
-      updateInfoPanel(selectedIndex);
-      if (engine) engine.showModel(models[selectedIndex]);
+      const idx = Number(btn.dataset.modelIndex);
+      const m = visibleModels[idx];
+      if (!m) return;
+      updateInfoPanel(m);
+      if (engine) engine.showModel(m);
     });
   }
 
@@ -450,8 +470,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (engine) engine.resetCamera();
   });
 
-  if (models.length > 0) {
-    updateInfoPanel(selectedIndex);
+  if (selectedModel) {
+    updateInfoPanel(selectedModel);
   }
 
   try {
@@ -460,7 +480,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     engine = initFallbackWebGLEngine();
   }
 
-  if (models.length > 0 && engine) {
-    engine.showModel(models[selectedIndex]);
+  if (selectedModel && engine) {
+    engine.showModel(selectedModel);
   }
 });

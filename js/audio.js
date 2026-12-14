@@ -3,9 +3,10 @@
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-  const tracks = (window.PORTFOLIO_DATA && window.PORTFOLIO_DATA.audioTracks) || [];
-  const { escapeHtml, buildMetaHtml, formatTime } = window.SuperNature;
+  const allTracks = (window.PORTFOLIO_DATA && window.PORTFOLIO_DATA.audioTracks) || [];
+  const { escapeHtml, buildMetaHtml, formatTime, renderAuthorFilter } = window.SuperNature;
 
+  const filterBar = document.getElementById("audioAuthorFilter");
   const listEl = document.getElementById("audioTrackList");
   const canvas = document.getElementById("audioVisualizerCanvas");
   const ctx = canvas.getContext("2d");
@@ -13,7 +14,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const audioEl = new Audio();
   audioEl.preload = "metadata";
 
-  let activeIndex = -1;
+  let visibleTracks = allTracks;
+  let activeTrack = null;
   let audioCtx = null;
   let analyser = null;
   let dataArray = null;
@@ -26,53 +28,58 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   let smoothed = [...idleProfile];
 
-  listEl.innerHTML = tracks
-    .map(
-      (t, idx) => `
-      <article class="track-card" data-track-card="${idx}">
-        <div class="track-row">
-          <button
-            type="button"
-            class="track-play-btn"
-            data-play-track="${idx}"
-            aria-label="Play ${escapeHtml(t.title)}"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="7 4 20 12 7 20 7 4"></polygon>
-            </svg>
-          </button>
-          <div class="track-main">
-            <div class="track-top">
-              <h3 class="track-title">${escapeHtml(t.title)}</h3>
-              <span class="track-meta-right" data-track-time="${idx}">${escapeHtml(t.author)} · ${escapeHtml(t.duration)}</span>
-            </div>
-            <input
-              type="range"
-              class="track-progress"
-              data-track-seek="${idx}"
-              min="0"
-              max="100"
-              step="0.1"
-              value="0"
-              aria-label="Seek ${escapeHtml(t.title)}"
-            >
+  function renderTracks(list) {
+    visibleTracks = list;
+    listEl.innerHTML = visibleTracks
+      .map(
+        (t, idx) => `
+        <article class="track-card${activeTrack && activeTrack.id === t.id ? " is-playing" : ""}" data-track-card="${idx}" data-track-id="${escapeHtml(t.id)}">
+          <div class="track-row">
             <button
               type="button"
-              class="track-details-toggle"
-              data-toggle-details="${idx}"
-              aria-expanded="false"
+              class="track-play-btn"
+              data-play-track="${idx}"
+              aria-label="Play ${escapeHtml(t.title)}"
             >
-              <span aria-hidden="true">▶</span> Description and credits
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="7 4 20 12 7 20 7 4"></polygon>
+              </svg>
             </button>
+            <div class="track-main">
+              <div class="track-top">
+                <h3 class="track-title">${escapeHtml(t.title)}</h3>
+                <span class="track-meta-right" data-track-time="${escapeHtml(t.id)}">${escapeHtml(t.author)} · ${escapeHtml(t.duration)}</span>
+              </div>
+              <input
+                type="range"
+                class="track-progress"
+                data-track-seek="${idx}"
+                data-track-seek-id="${escapeHtml(t.id)}"
+                min="0"
+                max="100"
+                step="0.1"
+                value="0"
+                aria-label="Seek ${escapeHtml(t.title)}"
+              >
+              <button
+                type="button"
+                class="track-details-toggle"
+                data-toggle-details="${idx}"
+                aria-expanded="false"
+              >
+                <span aria-hidden="true">▶</span> Description and credits
+              </button>
+            </div>
           </div>
-        </div>
-        <div class="track-details-panel" id="trackDetails-${idx}">
-          ${buildMetaHtml(t)}
-        </div>
-      </article>
-    `
-    )
-    .join("");
+          <div class="track-details-panel" id="trackDetails-${idx}">
+            ${buildMetaHtml(t)}
+          </div>
+        </article>
+      `
+      )
+      .join("");
+    updateUI();
+  }
 
   function ensureAudioGraph() {
     if (audioCtx) return;
@@ -94,12 +101,14 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateUI() {
     document.querySelectorAll("[data-track-card]").forEach((card) => {
       const idx = Number(card.dataset.trackCard);
-      const isCurrent = idx === activeIndex;
+      const track = visibleTracks[idx];
+      if (!track) return;
+      const isCurrent = Boolean(activeTrack && activeTrack.id === track.id);
       const isPlaying = isCurrent && !audioEl.paused;
       card.classList.toggle("is-playing", isCurrent);
 
       const btn = card.querySelector("[data-play-track]");
-      btn.setAttribute("aria-label", `${isPlaying ? "Pause" : "Play"} ${tracks[idx].title}`);
+      btn.setAttribute("aria-label", `${isPlaying ? "Pause" : "Play"} ${track.title}`);
       btn.innerHTML = isPlaying
         ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>'
         : '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>';
@@ -107,10 +116,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function toggleTrack(idx) {
-    const track = tracks[idx];
+    const track = visibleTracks[idx];
     if (!track) return;
 
-    if (activeIndex === idx) {
+    if (activeTrack && activeTrack.id === track.id) {
       if (audioEl.paused) {
         if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
         audioEl.play().catch(() => {});
@@ -121,7 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    activeIndex = idx;
+    activeTrack = track;
     audioEl.src = track.src;
     ensureAudioGraph();
     if (audioCtx && audioCtx.state === "suspended") {
@@ -130,6 +139,11 @@ document.addEventListener("DOMContentLoaded", () => {
     audioEl.play().catch(() => {});
     updateUI();
   }
+
+  renderTracks(allTracks);
+  renderAuthorFilter(filterBar, allTracks, (filtered) => {
+    renderTracks(filtered);
+  });
 
   listEl.addEventListener("click", (e) => {
     const playBtn = e.target.closest("[data-play-track]");
@@ -151,7 +165,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const seekEl = e.target.closest("[data-track-seek]");
     if (!seekEl) return;
     const idx = Number(seekEl.dataset.trackSeek);
-    if (idx !== activeIndex) {
+    const track = visibleTracks[idx];
+    if (!track) return;
+    if (!activeTrack || activeTrack.id !== track.id) {
       toggleTrack(idx);
     }
     if (audioEl.duration) {
@@ -164,12 +180,12 @@ document.addEventListener("DOMContentLoaded", () => {
   audioEl.addEventListener("ended", updateUI);
 
   audioEl.addEventListener("timeupdate", () => {
-    if (activeIndex < 0 || !audioEl.duration) return;
-    const seekEl = document.querySelector(`[data-track-seek="${activeIndex}"]`);
-    const timeEl = document.querySelector(`[data-track-time="${activeIndex}"]`);
+    if (!activeTrack || !audioEl.duration) return;
+    const seekEl = document.querySelector(`[data-track-seek-id="${activeTrack.id}"]`);
+    const timeEl = document.querySelector(`[data-track-time="${activeTrack.id}"]`);
     if (seekEl) seekEl.value = (audioEl.currentTime / audioEl.duration) * 100;
     if (timeEl) {
-      timeEl.textContent = `${tracks[activeIndex].author} · ${formatTime(audioEl.currentTime)} / ${formatTime(audioEl.duration)}`;
+      timeEl.textContent = `${activeTrack.author} · ${formatTime(audioEl.currentTime)} / ${formatTime(audioEl.duration)}`;
     }
   });
 
@@ -187,7 +203,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    const isPlaying = activeIndex >= 0 && !audioEl.paused;
+    const isPlaying = Boolean(activeTrack && !audioEl.paused);
     const reduced = document.body.classList.contains("reduce-motion") ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

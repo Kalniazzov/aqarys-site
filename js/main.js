@@ -132,7 +132,7 @@
           }
         });
       },
-      { threshold: 0.08 }
+      { threshold: 0.01, rootMargin: "150px 0px" }
     );
     els.forEach((el) => io.observe(el));
   }
@@ -175,11 +175,56 @@
     return `${m}:${String(s).padStart(2, "0")}`;
   }
 
+  function renderAuthorFilter(mountEl, items, onChange) {
+    if (!mountEl) return;
+    const members = (window.PORTFOLIO_DATA && window.PORTFOLIO_DATA.teamMembers) || [];
+    const names = members.map((m) => m.name);
+    const counts = { All: items.length };
+    names.forEach((n) => {
+      counts[n] = items.filter((it) => it.author === n).length;
+    });
+
+    const buttons = [
+      { key: "All", label: `All (${counts.All})` },
+      ...names.map((n) => ({ key: n, label: `${n} (${counts[n]})` }))
+    ];
+
+    let activeAuthor = "All";
+    mountEl.innerHTML = buttons
+      .map(
+        (b) => `
+        <button
+          type="button"
+          class="author-filter-pill${b.key === activeAuthor ? " is-active" : ""}"
+          data-author-filter="${escapeHtml(b.key)}"
+          aria-pressed="${b.key === activeAuthor ? "true" : "false"}"
+        >${escapeHtml(b.label)}</button>
+      `
+      )
+      .join("");
+
+    mountEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-author-filter]");
+      if (!btn) return;
+      activeAuthor = btn.dataset.authorFilter;
+      mountEl.querySelectorAll("[data-author-filter]").forEach((el) => {
+        const active = el.dataset.authorFilter === activeAuthor;
+        el.classList.toggle("is-active", active);
+        el.setAttribute("aria-pressed", String(active));
+      });
+      const filtered = activeAuthor === "All"
+        ? items
+        : items.filter((it) => it.author === activeAuthor);
+      onChange(filtered, activeAuthor);
+    });
+  }
+
   window.SuperNature = {
     escapeHtml,
     buildMetaHtml,
     formatTime,
-    initScrollReveals
+    initScrollReveals,
+    renderAuthorFilter
   };
 
   document.addEventListener("DOMContentLoaded", () => {

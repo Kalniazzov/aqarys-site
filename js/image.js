@@ -4,6 +4,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const grid = document.getElementById("imageGalleryGrid");
+  const filterBar = document.getElementById("imageAuthorFilter");
   const lightbox = document.getElementById("imageLightbox");
   const closeBtn = document.getElementById("lightboxCloseBtn");
   const canvas = document.getElementById("lightboxCanvas");
@@ -11,53 +12,64 @@ document.addEventListener("DOMContentLoaded", () => {
   const titleEl = document.getElementById("lightboxTitle");
   const metaEl = document.getElementById("lightboxMeta");
   const filterBtns = Array.from(document.querySelectorAll(".filter-pill"));
-  const images = (window.PORTFOLIO_DATA && window.PORTFOLIO_DATA.images) || [];
-  const { escapeHtml, buildMetaHtml, initScrollReveals } = window.SuperNature;
+  const allImages = (window.PORTFOLIO_DATA && window.PORTFOLIO_DATA.images) || [];
+  const { escapeHtml, buildMetaHtml, initScrollReveals, renderAuthorFilter } = window.SuperNature;
 
+  let visibleImages = allImages;
   let activeItem = null;
   let activeEditedObj = null;
   let activeRawObj = null;
   let activeFilter = "edited";
   let lastTriggerEl = null;
 
-  grid.innerHTML = images
-    .map((item, idx) => {
-      const hasRaw = Boolean(item.rawSrc);
-      return `
-      <article class="work-card reveal">
-        <div class="work-thumb-wrap" style="aspect-ratio: ${escapeHtml(item.aspect || "4 / 3")}">
-          <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt)}" loading="lazy">
-          <span class="card-badge">${hasRaw ? "Raw + Edited" : "Edited"}</span>
-          <button
-            type="button"
-            class="card-action-btn"
-            data-open-index="${idx}"
-            data-open-mode="edited"
-            aria-label="Open ${escapeHtml(item.title)} in full window"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <polyline points="9 21 3 21 3 15"></polyline>
-              <line x1="21" y1="3" x2="14" y2="10"></line>
-              <line x1="3" y1="21" x2="10" y2="14"></line>
-            </svg>
-          </button>
-        </div>
-        <div class="work-card-body">
-          <h2 class="work-title">${escapeHtml(item.title)}</h2>
-          <div class="card-mode-row">
-            <button type="button" class="card-mode-btn" data-open-index="${idx}" data-open-mode="raw">View Raw</button>
-            <button type="button" class="card-mode-btn card-mode-btn--primary" data-open-index="${idx}" data-open-mode="edited">View Edited</button>
-            <button type="button" class="card-mode-btn" data-open-index="${idx}" data-open-mode="side-by-side">Raw &amp; Edited</button>
+  function renderGallery(list, immediate = false) {
+    visibleImages = list;
+    grid.innerHTML = visibleImages
+      .map((item, idx) => {
+        const hasRaw = Boolean(item.rawSrc);
+        return `
+        <article class="work-card reveal${immediate ? " is-visible" : ""}">
+          <div class="work-thumb-wrap" style="aspect-ratio: ${escapeHtml(item.aspect || "4 / 3")}">
+            <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt)}" loading="lazy">
+            <span class="card-badge">${hasRaw ? "Raw + Edited" : "Edited"}</span>
+            <button
+              type="button"
+              class="card-action-btn"
+              data-open-index="${idx}"
+              data-open-mode="edited"
+              aria-label="Open ${escapeHtml(item.title)} in full window"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
           </div>
-          ${buildMetaHtml(item)}
-        </div>
-      </article>
-    `;
-    })
-    .join("");
+          <div class="work-card-body">
+            <div class="card-header-row">
+              <h2 class="work-title">${escapeHtml(item.title)}</h2>
+              <span class="author-chip">${escapeHtml(item.author)}</span>
+            </div>
+            <div class="card-mode-row">
+              <button type="button" class="card-mode-btn" data-open-index="${idx}" data-open-mode="raw">View Raw</button>
+              <button type="button" class="card-mode-btn card-mode-btn--primary" data-open-index="${idx}" data-open-mode="edited">View Edited</button>
+              <button type="button" class="card-mode-btn" data-open-index="${idx}" data-open-mode="side-by-side">Raw &amp; Edited</button>
+            </div>
+            ${buildMetaHtml(item)}
+          </div>
+        </article>
+      `;
+      })
+      .join("");
+    initScrollReveals();
+  }
 
-  initScrollReveals();
+  renderGallery(allImages);
+  renderAuthorFilter(filterBar, allImages, (filtered) => {
+    renderGallery(filtered, true);
+  });
 
   function drawLabelBadge(ctx, text, x, y, bg) {
     ctx.save();
@@ -213,7 +225,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function openLightbox(index, triggerEl, initialMode = "edited") {
-    const item = images[index];
+    const item = visibleImages[index];
     if (!item) return;
     activeItem = item;
     activeRawObj = null;

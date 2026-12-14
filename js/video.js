@@ -3,9 +3,10 @@
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-  const videos = (window.PORTFOLIO_DATA && window.PORTFOLIO_DATA.videos) || [];
-  const { escapeHtml, buildMetaHtml, formatTime, initScrollReveals } = window.SuperNature;
+  const allVideos = (window.PORTFOLIO_DATA && window.PORTFOLIO_DATA.videos) || [];
+  const { escapeHtml, buildMetaHtml, formatTime, initScrollReveals, renderAuthorFilter } = window.SuperNature;
 
+  const filterBar = document.getElementById("videoAuthorFilter");
   const stage = document.getElementById("videoStage");
   const player = document.getElementById("mainVideoPlayer");
   const playBtn = document.getElementById("vcPlayBtn");
@@ -33,7 +34,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const lbTime = document.getElementById("lbTime");
   const lbMuteBtn = document.getElementById("lbMuteBtn");
 
-  let activeIndex = 0;
+  let visibleVideos = allVideos;
+  let activeVideo = allVideos[0] || null;
   let lastTriggerEl = null;
 
   function setIcon(btn, iconEl, isPlaying) {
@@ -43,11 +45,12 @@ document.addEventListener("DOMContentLoaded", () => {
       : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
   }
 
-  function renderCards() {
-    grid.innerHTML = videos
+  function renderCards(list, immediate = false) {
+    visibleVideos = list;
+    grid.innerHTML = visibleVideos
       .map(
         (v, idx) => `
-        <article class="work-card reveal${idx === activeIndex ? " is-selected" : ""}" data-video-index="${idx}">
+        <article class="work-card reveal${immediate ? " is-visible" : ""}${activeVideo && v.id === activeVideo.id ? " is-selected" : ""}" data-video-index="${idx}">
           <div class="work-thumb-wrap work-thumb-wrap--video">
             <img src="${escapeHtml(v.poster)}" alt="Preview frame of ${escapeHtml(v.title)}" loading="lazy">
             <span class="card-badge">${escapeHtml(v.durationLabel || "")}</span>
@@ -58,7 +61,10 @@ document.addEventListener("DOMContentLoaded", () => {
             </button>
           </div>
           <div class="work-card-body">
-            <h2 class="work-title">${escapeHtml(v.title)}</h2>
+            <div class="card-header-row">
+              <h2 class="work-title">${escapeHtml(v.title)}</h2>
+              <span class="author-chip">${escapeHtml(v.author)}</span>
+            </div>
             ${buildMetaHtml(v)}
           </div>
         </article>
@@ -68,10 +74,9 @@ document.addEventListener("DOMContentLoaded", () => {
     initScrollReveals();
   }
 
-  function loadStageVideo(idx, autoPlay) {
-    const item = videos[idx];
+  function loadStageVideo(item, autoPlay) {
     if (!item) return;
-    activeIndex = idx;
+    activeVideo = item;
     player.src = item.src;
     player.poster = item.poster;
     activeTitleEl.textContent = item.title;
@@ -80,7 +85,8 @@ document.addEventListener("DOMContentLoaded", () => {
     setIcon(playBtn, playIcon, false);
 
     document.querySelectorAll("[data-video-index]").forEach((card) => {
-      card.classList.toggle("is-selected", Number(card.dataset.videoIndex) === idx);
+      const idx = Number(card.dataset.videoIndex);
+      card.classList.toggle("is-selected", visibleVideos[idx] && visibleVideos[idx].id === item.id);
     });
 
     if (autoPlay) {
@@ -88,11 +94,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function openFullscreenModal(idx, triggerEl, startTime = 0) {
-    const item = videos[idx];
+  function openFullscreenModal(item, triggerEl, startTime = 0) {
     if (!item) return;
     lastTriggerEl = triggerEl || null;
-    loadStageVideo(idx, false);
+    loadStageVideo(item, false);
     if (!player.paused) player.pause();
 
     lbTitle.textContent = item.title;
@@ -187,13 +192,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (player.webkitEnterFullscreen) player.webkitEnterFullscreen();
       });
     } else {
-      openFullscreenModal(activeIndex, fsBtn, player.currentTime || 0);
+      openFullscreenModal(activeVideo, fsBtn, player.currentTime || 0);
     }
   });
 
   if (openActiveFsBtn) {
     openActiveFsBtn.addEventListener("click", () => {
-      openFullscreenModal(activeIndex, openActiveFsBtn, player.currentTime || 0);
+      openFullscreenModal(activeVideo, openActiveFsBtn, player.currentTime || 0);
     });
   }
 
@@ -230,11 +235,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn = e.target.closest("[data-select-video]");
     const card = e.target.closest("[data-video-index]");
     const idx = btn ? Number(btn.dataset.selectVideo) : card ? Number(card.dataset.videoIndex) : -1;
-    if (idx >= 0) {
-      openFullscreenModal(idx, btn || card, 0);
+    if (idx >= 0 && visibleVideos[idx]) {
+      openFullscreenModal(visibleVideos[idx], btn || card, 0);
     }
   });
 
-  renderCards();
-  if (videos.length > 0) loadStageVideo(0, false);
+  renderCards(allVideos);
+  renderAuthorFilter(filterBar, allVideos, (filtered) => {
+    renderCards(filtered, true);
+    if (filtered.length > 0 && (!activeVideo || !filtered.some((v) => v.id === activeVideo.id))) {
+      loadStageVideo(filtered[0], false);
+    }
+  });
+  if (allVideos.length > 0) loadStageVideo(allVideos[0], false);
 });
