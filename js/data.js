@@ -1,6 +1,6 @@
 /* ==========================================================================
    SuperNature — Central Portfolio Data Registry
-   Balanced 3 works per member (Aqarys, Doszhan, Nesibeli, Dariya) across
+   Balanced 3 works per member (Aqarys, Doszhan, Nessibe, Dariya) across
    Image (12), Video (12), Audio (12), and 3D (12) + 4 Animation studies
    ========================================================================== */
 
@@ -26,12 +26,12 @@ window.PORTFOLIO_DATA = {
       workCompleted: "Images (3): Pine Forest Puzzle, Wave Distortion Landscape, Pixel Mosaic Sunset. Videos (3): Student Interview (Мақтанғаным емес), SDU Night Campus Quiz, Kitten Meadow Grid Study. Audio (3): Original Beat, Trap Beat, Ambient Sound Design. 3D Models (3): Low-Poly Astronaut, Retro Space Rocket, Street Skateboard."
     },
     {
-      name: "Nesibeli",
+      name: "Nessibe",
       initials: "NE",
-      github: "@nesibeli",
+      github: "@nessibe",
       role: "Image Filters, Video Editing, Audio Mixing & 3D Graphics",
       area: "Audio Mixing, Image Editing, Video & 3D Modelling",
-      workCompleted: "Images (3): Wet Paper Sunset, Watercolor Butterfly, Posterized Autumn Lake. Videos (3): SDU Campus Trio Dance Reel, Crocheted Heart Polaroid Edit, Red Heart Gift Box Cut. Audio (3): Nesibeli Mixed Voice, Melody Lowkey, Melody Lowkey v2. 3D Models (3): Modern Bedroom Bed, Ceramic Coffee Mug, Studio Desk Lamp."
+      workCompleted: "Images (3): Wet Paper Sunset, Watercolor Butterfly, Posterized Autumn Lake. Videos (3): SDU Campus Trio Dance Reel, Crocheted Heart Polaroid Edit, Red Heart Gift Box Cut. Audio (3): Nessibe Mixed Voice, Melody Lowkey, Melody Lowkey v2. 3D Models (3): Modern Bedroom Bed, Ceramic Coffee Mug, Studio Desk Lamp."
     },
     {
       name: "Dariya",
@@ -126,7 +126,7 @@ window.PORTFOLIO_DATA = {
       author: "Doszhan"
     },
 
-    // --- Nesibeli (3) ---
+    // --- Nessibe (3) ---
     {
       id: "filter-wet-paper",
       title: "Wet Paper Sunset (Мокрая бумага)",
@@ -138,7 +138,7 @@ window.PORTFOLIO_DATA = {
       concept: "Giving a high-contrast dusk lake reflection the organic bleed and fibrous paper texture of wet watercolor media.",
       tools: "Adobe Photoshop: Sketch → Water Paper filter, fiber length & brightness balancing.",
       workPerformed: "Blended sunset magenta and gold tones through vertical paper-grain diffusion while preserving dark silhouette reflections on the water.",
-      author: "Nesibeli"
+      author: "Nessibe"
     },
     {
       id: "filter-watercolor",
@@ -151,7 +151,7 @@ window.PORTFOLIO_DATA = {
       concept: "Translating macro wildlife photography into a hand-painted botanical illustration.",
       tools: "Adobe Photoshop: Artistic → Watercolor filter, brush detail & shadow intensity tuning.",
       workPerformed: "Simplified petal and wing textures into rich pigment clusters with darkened paint edges and soft green background washes.",
-      author: "Nesibeli"
+      author: "Nessibe"
     },
     {
       id: "filter-posterize",
@@ -164,7 +164,7 @@ window.PORTFOLIO_DATA = {
       concept: "Converting continuous photographic gradients into bold screen-print tonal bands.",
       tools: "Adobe Photoshop: Adjustments → Posterize, tonal level reduction.",
       workPerformed: "Compressed continuous color depth into discrete flat regions, making crimson foliage and mirrored cobalt peaks pop like a vintage travel poster.",
-      author: "Nesibeli"
+      author: "Nessibe"
     },
 
     // --- Dariya (3) ---
@@ -324,7 +324,7 @@ window.PORTFOLIO_DATA = {
       author: "Doszhan"
     },
 
-    // --- Nesibeli (3) ---
+    // --- Nessibe (3) ---
     {
       id: "sdu-dance-reel",
       title: "SDU Campus Trio Dance Reel",
@@ -335,7 +335,7 @@ window.PORTFOLIO_DATA = {
       concept: "Synchronized short-form choreography reel filmed in front of the SDU entrance.",
       tools: "Premiere Pro: beat-locked cuts, filmic muted contrast LUT, audio sync.",
       workPerformed: "Aligned choreography hits precisely to the music track, applied a soft matte film look, and trimmed transitions for seamless looping.",
-      author: "Nesibeli"
+      author: "Nessibe"
     },
     {
       id: "motion-polaroid-heart",
@@ -347,7 +347,7 @@ window.PORTFOLIO_DATA = {
       concept: "Tactile Polaroid-framed motion study playing with sunlight shadows and gentle rotation.",
       tools: "After Effects: 2.5D card framing, border drop shadow, smooth rotational easing.",
       workPerformed: "Mounted warm sunlit still photography inside an animated white Polaroid frame over a deep black backdrop with soft kinetic tilt.",
-      author: "Nesibeli"
+      author: "Nessibe"
     },
     {
       id: "motion-heart-giftbox",
@@ -359,7 +359,7 @@ window.PORTFOLIO_DATA = {
       concept: "Crisp studio white-backdrop rhythmic cut highlighting motion blur and colour pop.",
       tools: "Premiere Pro & After Effects: rhythmic match cuts, white-balance uniformity, speed ramping.",
       workPerformed: "Synchronized quick hand gestures and bright crimson prop movements on a clean high-key studio backdrop.",
-      author: "Nesibeli"
+      author: "Nessibe"
     }
   ],
 
@@ -434,14 +434,14 @@ window.PORTFOLIO_DATA = {
       workPerformed: "Arranged dusty percussion groove, rolled off harsh highs on melodic pads, and glued the drum bus with gentle compression."
     },
 
-    // --- Nesibeli (3) ---
+    // --- Nessibe (3) ---
     {
       id: "nesibe-mixed-voice",
-      title: "Nesibeli Mixed Voice",
+      title: "Nessibe Mixed Voice",
       src: "assets/media/audio/nesibe-mixed-voice.mp3",
       sourceNote: "қосатын материалдар/досжан/Нессибе миксед войс.mp3",
       duration: "0:09",
-      author: "Nesibeli",
+      author: "Nessibe",
       concept: "Studio-mixed vocal recording with warm broadcast presence and controlled dynamics.",
       tools: "Vocal Mixing: high-pass cleanup, subtractive EQ, 4:1 vocal compression, subtle room ambience.",
       workPerformed: "Removed low-end rumble, tamed sibilance, applied smooth compression for consistent vocal level, and added natural studio air."
@@ -452,7 +452,7 @@ window.PORTFOLIO_DATA = {
       src: "assets/media/audio/melody-lowkey.mp3",
       sourceNote: "қосатын материалдар/досжан/мелоди лоуки.mp3",
       duration: "0:21",
-      author: "Nesibeli",
+      author: "Nessibe",
       concept: "Melodic low-key motif built around mellow chord voicings and atmospheric bell accents.",
       tools: "Synth & Arrangement: Rhodes-style keys, stereo chorus, ambient reverb.",
       workPerformed: "Composed a gentle minor-key chord loop, added subtle stereo detune and shimmer, and balanced dynamic range."
@@ -463,7 +463,7 @@ window.PORTFOLIO_DATA = {
       src: "assets/media/audio/melody-lowkey-2.mp3",
       sourceNote: "қосатын материалдар/досжан/мелоди лоуки 2.mp3",
       duration: "0:21",
-      author: "Nesibeli",
+      author: "Nessibe",
       concept: "Alternate harmonic variation of the low-key melody featuring deeper bass support and counter-notes.",
       tools: "Arrangement & Mixing: counter-melody layering, EQ carving, stereo panning.",
       workPerformed: "Added a soft upper counter-melody, carved space in the lower mids for clarity, and matched loudness to v1."
@@ -570,7 +570,7 @@ window.PORTFOLIO_DATA = {
       author: "Doszhan"
     },
 
-    // --- Nesibeli (3) ---
+    // --- Nessibe (3) ---
     {
       id: "bedroom-bed",
       title: "Modern Bedroom Bed",
@@ -579,7 +579,7 @@ window.PORTFOLIO_DATA = {
       concept: "Cozy interior furniture model with wooden bedframe, headboard, mattress, blanket fold, and dual pillows.",
       tools: "Blender 5.0: furniture proportioning, Bevel smoothing, fabric & wood Principled BSDF materials.",
       workPerformed: "Built the four-leg timber base and headboard, layered mattress, draped blanket, and twin pillows with soft matte fabric shading.",
-      author: "Nesibeli"
+      author: "Nessibe"
     },
     {
       id: "coffee-mug",
@@ -589,7 +589,7 @@ window.PORTFOLIO_DATA = {
       concept: "Clean studio drinkware model pairing a hollow ceramic cup, curved handle, and coffee surface.",
       tools: "Blender 5.0: cylinder hollowing, torus handle shaping, glossy ceramic Principled BSDF.",
       workPerformed: "Created the tapered mug wall, bridged a smooth curved handle, added an interior coffee plane, and calibrated ceramic glaze roughness.",
-      author: "Nesibeli"
+      author: "Nessibe"
     },
     {
       id: "desk-lamp",
@@ -599,7 +599,7 @@ window.PORTFOLIO_DATA = {
       concept: "Minimalist desk lamp combining weighted circular base, angled neck, conical shade, and glowing bulb.",
       tools: "Blender 5.0: cone & cylinder lathe modelling, emissive bulb shader, metallic finish.",
       workPerformed: "Assembled the base, stem, tilted conical lampshade, and spherical bulb with contrasting metallic and warm-diffuser shaders.",
-      author: "Nesibeli"
+      author: "Nessibe"
     },
 
     // --- Dariya (3) ---
